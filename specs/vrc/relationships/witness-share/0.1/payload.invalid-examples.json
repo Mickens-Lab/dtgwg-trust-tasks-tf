@@ -1,0 +1,36 @@
+[
+  {
+    "note": "presentation is required — the VWC travels only holder-presented, inside a challenge-bound VP; a bare credential would lose the holder binding the pairing checks.",
+    "payload": {
+      "outcomeEvidence": { "initiating": {}, "terminal": {} }
+    }
+  },
+  {
+    "note": "outcomeEvidence is required — without the pair the VWC still verifies as a credential and proves nothing about the completed ceremony (the silent failure mode this task exists to close).",
+    "payload": {
+      "presentation": {}
+    }
+  },
+  {
+    "note": "outcomeEvidence must carry both halves — a pairing cannot run against the initiating document alone.",
+    "payload": {
+      "presentation": {},
+      "outcomeEvidence": { "initiating": {} }
+    }
+  },
+  {
+    "note": "Unknown member inside outcomeEvidence is rejected — the pair is exactly the two documents the taskContext points at.",
+    "payload": {
+      "presentation": {},
+      "outcomeEvidence": { "initiating": {}, "terminal": {}, "transcript": {} }
+    }
+  },
+  {
+    "note": "Unknown top-level member is rejected; ecosystem data belongs under `ext` (SPEC.md §4.5.1).",
+    "payload": {
+      "presentation": {},
+      "outcomeEvidence": { "initiating": {}, "terminal": {} },
+      "sharedBy": "keyring"
+    }
+  }
+]

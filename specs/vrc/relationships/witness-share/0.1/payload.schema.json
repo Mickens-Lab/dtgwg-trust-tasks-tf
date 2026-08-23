@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vrc/relationships/witness-share/0.1",
+  "title": "VRC Relationships Witness Share — payload",
+  "description": "Delivers the sending party's Verifiable Witness Credential to the counterparty of a witnessed relationship exchange, as a presentation bundle: the VWC wrapped in a Verifiable Presentation signed by the holder and bound to {challenge: the relationship exchange's threadId, domain: vrc:witness-share}, together with the matching Trust Task outcome-evidence pair. The receiving party runs the Outcome Interpretability pairing over the bundle and stores the credential only on a passing verdict; the response is a verification receipt naming what was stored.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["presentation", "outcomeEvidence"],
+  "properties": {
+    "presentation": {
+      "type": "object",
+      "description": "A signed W3C Verifiable Presentation (opaque here) wrapping exactly the sending party's Verifiable Witness Credential for this relationship exchange. Its holder MUST be the sending party's relationship DID, its challenge MUST equal the relationship exchange's threadId and its domain MUST be `vrc:witness-share` — replay across exchanges fails the challenge check."
+    },
+    "outcomeEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["initiating", "terminal"],
+      "description": "The retained outcome-evidence pair for the VWC's taskContext: the witness session's initiating document and its terminal success response, each carrying its own proof. This is the material the pairing algorithm consumes — without it the VWC still verifies as a credential and proves nothing about the completed ceremony.",
+      "properties": {
+        "initiating": {
+          "type": "object",
+          "description": "The witness/session request document the VWC's taskContext points at, with its proof."
+        },
+        "terminal": {
+          "type": "object",
+          "description": "The witness/session/submit#response that delivered the VWC, with its proof."
+        }
+      }
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.2/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VRC Relationships Witness Share — response payload",
+      "description": "The verification receipt: the receiving party ran the Outcome Interpretability pairing over the bundle, stored the credential, and names which one. A failed verification is a trust-task-error, never a receipt reporting failure.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vwcDigestMultibase"],
+      "properties": {
+        "vwcDigestMultibase": {
+          "$ref": "../../../../_framework/0.3/framework.schema.json#/$defs/DigestMultibase",
+          "description": "Digest over the RFC 8785 canonicalization of the Verifiable Witness Credential AS STORED, computed by the receiving party rather than copied from the presentation. A recomputed digest makes a mismatch between what was presented and what was stored detectable in-band, and identifies which share this receipt answers when both directions run on one thread."
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.2/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}
